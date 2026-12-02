@@ -1,0 +1,12 @@
+psycopg[binary]>=3.1
+requests>=2.31
+PyYAML>=6.0
+pandas>=2.0
+numpy>=1.24
+pytest>=7.4
+fastapi>=0.110
+uvicorn>=0.29
+gradio>=4.44
+plotly>=5.20
+pyarrow>=15.0
+httpx>=0.27

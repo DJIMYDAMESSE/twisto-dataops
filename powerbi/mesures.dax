@@ -1,0 +1,58 @@
+// ===== Fréquentation =====
+Validations = SUM ( fact_validations_hour[nb_validations] )
+
+Validations S-1 =
+CALCULATE ( [Validations], DATEADD ( dim_date[date_id], -7, DAY ) )
+
+Évolution vs S-1 % =
+DIVIDE ( [Validations] - [Validations S-1], [Validations S-1] )
+
+Part abonnements % =
+DIVIDE (
+    CALCULATE ( [Validations], fact_validations_hour[ticket_type] = "Abonnement" ),
+    [Validations]
+)
+
+Validations heure de pointe =
+CALCULATE ( [Validations], fact_validations_hour[val_hour] IN { 7, 8, 17, 18 } )
+
+// ===== Offre =====
+Courses = SUM ( fact_offer_day[nb_trips] )
+
+Validations par course = DIVIDE ( [Validations], [Courses] )
+
+// ===== Vélolib =====
+Dernier instantané = MAX ( fact_velolib_status[snapshot_at] )
+
+Taux de remplissage moyen % =
+CALCULATE (
+    AVERAGE ( fact_velolib_status[fill_rate] ),
+    fact_velolib_status[snapshot_at] = MAX ( fact_velolib_status[snapshot_at] )
+) / 100
+
+Stations vides =
+VAR last = MAX ( fact_velolib_status[snapshot_at] )
+RETURN
+    CALCULATE (
+        DISTINCTCOUNT ( fact_velolib_status[station_id] ),
+        fact_velolib_status[snapshot_at] = last,
+        fact_velolib_status[bikes_available] = 0
+    )
+
+// ===== Santé des flux =====
+Flux en anomalie =
+CALCULATE ( COUNTROWS ( v_flow_health ), v_flow_health[status] IN { "KO", "SKIPPED" } )
+
+Contrôles KO =
+CALCULATE ( COUNTROWS ( v_quality_latest ), v_quality_latest[status] = "KO" )
+
+Contrôles bloquants KO =
+CALCULATE (
+    COUNTROWS ( v_quality_latest ),
+    v_quality_latest[status] = "KO",
+    v_quality_latest[severity] = "BLOCKING"
+)
+
+Couleur statut =
+SWITCH ( SELECTEDVALUE ( v_flow_health[status] ),
+    "OK", "#2E9E5B", "KO", "#D64545", "SKIPPED", "#F28C28", "#5B6B7B" )

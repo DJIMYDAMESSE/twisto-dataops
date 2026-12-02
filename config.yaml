@@ -1,0 +1,48 @@
+# Configuration Twisto DataOps
+db:
+  # Surchargeable par la variable d'environnement TWISTO_DB_DSN
+  dsn: "postgresql://twisto:twisto@localhost:5432/twisto"
+
+datalake_dir: "data/lake"          # fichiers bruts conservés (rejouer / auditer)
+
+sources:
+  # Offre théorique réelle du réseau Twisto (GTFS, licence ODbL) - transport.data.gouv.fr
+  # Si l'URL change : https://transport.data.gouv.fr/datasets/caen-la-mer-reseau-twisto-gtfs-siri-2
+  # URL stable du portail open data Twisto (Opendatasoft) ; repli : transport.data.gouv.fr/resources/84255/download
+  gtfs_url: "https://twisto-caen.opendatasoft.com/api/v2/catalog/datasets/fichier-gtfs-du-reseau-twisto/alternative_exports/gtfs_twisto_zip"
+  gtfs_fallback_urls:
+    - "https://transport.data.gouv.fr/resources/84255/download"
+  # Disponibilité réelle des stations Vélolib (GBFS 2.2, licence ODbL)
+  gbfs_url: "https://gbfs.partners.fifteen.eu/gbfs/2.2/caen/en/gbfs.json"
+
+opendata:                          # portail open data Twisto, API REST JSON (données réelles)
+  base_url: "https://data.twisto.fr/api/explore/v2.1"
+  datasets:
+    arrets:          {id: "base-arret", mode: reference}               # stations bus/tram, communes, GPS
+    couleurs_lignes: {id: "07-couleur-ligne-twisto", mode: reference}
+    revendeurs:      {id: "revendeurs", mode: reference}               # points de vente
+    tarifs:          {id: "grille_tarifaire", mode: reference}
+    parkings_relais: {search: "relais", mode: snapshot}                # P+R : disponibilité TEMPS RÉEL
+    autopartage:     {search: "autopartage", mode: reference}
+  parking_fields: {}               # ex. {name: "nom", free: "places_disponibles", capacity: "capacite"} si la détection échoue
+
+quality:
+  min_ratio: 0.7                   # complétude : >= 70 % de la moyenne des 4 mêmes jours précédents
+  offhours_start: 2                # validations entre 2 h et 5 h = hors service -> quarantaine
+  offhours_end: 5
+  lat_min: 49.05                   # périmètre approximatif de Caen la Mer
+  lat_max: 49.36
+  lon_min: -0.62
+  lon_max: -0.17
+
+simulation:                        # validations SIMULÉES (les vraies ne sont pas publiques)
+  validations_per_trip_tram: 55
+  validations_per_trip_bus: 11
+  scale: 1.0                       # baisser (ex. 0.2) pour une démo plus légère
+
+alerts:
+  on_warning: false                # true = alerter aussi sur les avertissements
+  teams_webhook_url: ""            # ou variable d'environnement TEAMS_WEBHOOK_URL
+  smtp_host: ""                    # ex. smtp.office365.com ; mot de passe : variable SMTP_PASSWORD
+  smtp_port: 587
+  mail_to: ""                      # ex. equipe-data@exemple.fr

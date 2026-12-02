@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "twisto-dataops"
+version = "2.0.0"
+description = "Fiabiliser les flux de données d'un réseau de transport jusqu'au décisionnel"
+requires-python = ">=3.10"
+dependencies = ["psycopg[binary]>=3.1", "requests>=2.31", "PyYAML>=6.0", "pandas>=2.0", "numpy>=1.24",
+                "fastapi>=0.110", "uvicorn>=0.29", "gradio>=4.44", "plotly>=5.20", "pyarrow>=15.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+testpaths = ["tests"]
